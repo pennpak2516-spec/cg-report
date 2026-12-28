@@ -122,32 +122,20 @@
     .image-item-badge { font-size: 0.9rem; font-weight: 700; color: var(--primary); }
     .image-item-controls { display: flex; gap: 6px; }
 
-    /* A4 Preview - Minimal style matching user sample */
+    /* A4 Preview - Minimal official standard */
     .preview-wrapper {
       background: #cbd5e1; padding: 20px; border-radius: 10px;
       overflow-x: auto; display: flex; justify-content: center;
     }
     .a4-page {
       width: 210mm; min-height: 297mm; background: #ffffff;
-      padding: 20mm 16mm; box-shadow: 0 4px 12px rgba(0,0,0,0.15); color: #000000;
+      padding: 18mm 15mm; box-shadow: 0 4px 12px rgba(0,0,0,0.15); color: #000000;
     }
-    /* ลดขนาดตัวหนังสือให้พอดีกับมาตรฐานราชการ (Sarabun ในเว็บจะใหญ่กว่า TH Sarabun New ประมาณ 2-3pt) */
     .report-header {
-      text-align: center;
-      margin-bottom: 18px;
-      line-height: 1.55;
-      color: #000000;
+      text-align: center; margin-bottom: 18px; line-height: 1.55; color: #000000;
     }
-    .report-header .line-title {
-      font-size: 14pt;
-      font-weight: 700;
-      margin: 0;
-    }
-    .report-header .line {
-      font-size: 12pt;
-      font-weight: 400;
-      margin: 0;
-    }
+    .report-header .line-title { font-size: 14pt; font-weight: 700; margin: 0; }
+    .report-header .line { font-size: 12pt; font-weight: 400; margin: 0; }
 
     .photo-grid {
       width: 100%; border-collapse: separate; border-spacing: 14px 20px;
@@ -190,38 +178,20 @@
       padding: 10px 18px; border-radius: 8px; font-size: 0.95rem; display: none; z-index: 3000;
     }
 
-@media print {
+    @media print {
       @page {
         size: A4 portrait;
         margin: 0; /* ตัดหัว-ท้ายกระดาษ (วันที่, URL, เลขหน้า) ออกอัตโนมัติ */
       }
-      body {
-        background: #fff;
-        margin: 0;
-      }
-      .navbar, .editor-panel, .modal-backdrop, .toast, .login-overlay {
-        display: none !important;
-      }
-      .container {
-        display: block;
-        margin: 0;
-        padding: 0;
-        max-width: 100%;
-      }
-      .preview-wrapper {
-        background: #fff;
-        padding: 0;
-      }
+      body { background: #fff; margin: 0; }
+      .navbar, .editor-panel, .modal-backdrop, .toast, .login-overlay { display: none !important; }
+      .container { display: block; margin: 0; padding: 0; max-width: 100%; }
+      .preview-wrapper { background: #fff; padding: 0; }
       .a4-page {
-        width: 210mm;
-        min-height: 297mm;
-        padding: 18mm 15mm; /* ระยะขอบกระดาษจริง */
-        box-shadow: none;
+        width: 210mm; min-height: 297mm;
+        padding: 18mm 15mm; box-shadow: none;
       }
-      .empty-photo {
-        border: none;
-        color: transparent;
-      }
+      .empty-photo { border: none; color: transparent; }
     }
   </style>
 </head>
@@ -358,7 +328,7 @@
           <button class="btn btn-primary btn-sm" onclick="addCg()">+ เพิ่มรายชื่อผู้รายงาน</button>
           <table class="db-table">
             <thead>
-              <tr><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th style="width:90px;">จัดการ</th></tr>
+              <tr><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th style="width:130px;">จัดการ</th></tr>
             </thead>
             <tbody id="cgTableBody"></tbody>
           </table>
@@ -372,7 +342,7 @@
           <button class="btn btn-primary btn-sm" onclick="addElderly()">+ เพิ่มรายชื่อผู้สูงอายุ</button>
           <table class="db-table">
             <thead>
-              <tr><th>ชื่อ-สกุล</th><th>บ้านเลขที่ / หมู่</th><th style="width:90px;">จัดการ</th></tr>
+              <tr><th>ชื่อ-สกุล</th><th>บ้านเลขที่ / หมู่</th><th style="width:130px;">จัดการ</th></tr>
             </thead>
             <tbody id="elderlyTableBody"></tbody>
           </table>
@@ -400,13 +370,15 @@
       collection,
       getDocs,
       addDoc,
+      updateDoc,
       deleteDoc,
       doc,
       orderBy,
       query
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-     // === วางค่า firebaseConfig ของคุณตรงนี้ ===
+
+   // === วางค่า firebaseConfig ของคุณตรงนี้ ===
     const firebaseConfig = {
       apiKey: "AIzaSyCXtr6mM6uisryey0hXCNVaumPzeb0B1yY",
       authDomain: "cg-report-a8ccf.firebaseapp.com",
@@ -415,6 +387,7 @@
       messagingSenderId: "299346372770",
       appId: "1:299346372770:web:7b8a6ae36fc31d58164ffb"
     };
+
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -695,8 +668,8 @@
           </style>
         </head>
         <body>
-          <div style="text-align:center; line-height:1.5; margin-bottom:20px;">
-            <div style="font-size:18pt; font-weight:bold;">รายงานการปฏิบัติงานของ CG</div>
+          <div style="text-align:center; line-height:1.45; margin-bottom:20px;">
+            <div style="font-size:16pt; font-weight:bold;">รายงานการปฏิบัติงานของ CG</div>
             <div style="font-size:16pt;">${escapeHtml(centerName)}</div>
             <div style="font-size:16pt;">ประจำเดือน ${escapeHtml(month)} พ.ศ. ${escapeHtml(year)}</div>
             <div style="font-size:16pt;">โดย ${escapeHtml(cgName)}${cgPosition ? ` &nbsp;ตำแหน่ง ${escapeHtml(cgPosition)}` : ''}</div>
@@ -729,11 +702,24 @@
 
     function renderDbTables() {
       document.getElementById('cgTableBody').innerHTML = db.cgs.map(c => `
-        <tr><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.position)}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="deleteCg('${c.id}')">ลบ</button></td></tr>`).join('');
+        <tr>
+          <td>${escapeHtml(c.name)}</td>
+          <td>${escapeHtml(c.position)}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="editCg('${c.id}')">แก้ไข</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCg('${c.id}')">ลบ</button>
+          </td>
+        </tr>`).join('');
+
       document.getElementById('elderlyTableBody').innerHTML = db.elderly.map(e => `
-        <tr><td>${escapeHtml(e.name)}</td><td>${escapeHtml(e.address)}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="deleteElderly('${e.id}')">ลบ</button></td></tr>`).join('');
+        <tr>
+          <td>${escapeHtml(e.name)}</td>
+          <td>${escapeHtml(e.address)}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="editElderly('${e.id}')">แก้ไข</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteElderly('${e.id}')">ลบ</button>
+          </td>
+        </tr>`).join('');
     }
 
     window.addCg = async () => {
@@ -745,10 +731,36 @@
       await loadFromFirestore();
       showToast('เพิ่มรายชื่อผู้รายงานเรียบร้อยแล้ว');
     };
+
+    window.editCg = async (id) => {
+      const item = db.cgs.find(c => c.id === id);
+      if (!item) return;
+      const newName = prompt('แก้ไขชื่อ-สกุล ผู้รายงาน (CG):', item.name);
+      if (newName === null) return;
+      const trimmedName = newName.trim();
+      if (!trimmedName) return showToast('ชื่อผู้รายงานห้ามเว้นว่าง');
+      const newPos = prompt('แก้ไขตำแหน่ง:', item.position);
+      if (newPos === null) return;
+      try {
+        await updateDoc(doc(firestore, 'cgs', id), {
+          name: trimmedName,
+          position: newPos.trim() || 'care giver'
+        });
+        await loadFromFirestore();
+        if (document.getElementById('cgSelect').value === id) window.onCgChange();
+        showToast('แก้ไขข้อมูลผู้รายงานเรียบร้อยแล้ว');
+      } catch (err) {
+        console.error(err);
+        showToast('แก้ไขข้อมูลไม่สำเร็จ');
+      }
+    };
+
     window.deleteCg = async (id) => {
+      if (!confirm('ต้องการลบรายชื่อผู้รายงานนี้หรือไม่?')) return;
       await deleteDoc(doc(firestore, 'cgs', id));
       await loadFromFirestore();
     };
+
     window.addElderly = async () => {
       const name = document.getElementById('newElderlyName').value.trim();
       const address = document.getElementById('newElderlyAddr').value.trim();
@@ -759,7 +771,32 @@
       await loadFromFirestore();
       showToast('เพิ่มรายชื่อผู้สูงอายุเรียบร้อยแล้ว');
     };
+
+    window.editElderly = async (id) => {
+      const item = db.elderly.find(e => e.id === id);
+      if (!item) return;
+      const newName = prompt('แก้ไขชื่อ-สกุล ผู้สูงอายุ:', item.name);
+      if (newName === null) return;
+      const trimmedName = newName.trim();
+      if (!trimmedName) return showToast('ชื่อผู้สูงอายุห้ามเว้นว่าง');
+      const newAddr = prompt('แก้ไขบ้านเลขที่ / หมู่:', item.address);
+      if (newAddr === null) return;
+      try {
+        await updateDoc(doc(firestore, 'elderly', id), {
+          name: trimmedName,
+          address: newAddr.trim()
+        });
+        await loadFromFirestore();
+        if (document.getElementById('elderlySelect').value === id) window.onElderlyChange();
+        showToast('แก้ไขข้อมูลผู้สูงอายุเรียบร้อยแล้ว');
+      } catch (err) {
+        console.error(err);
+        showToast('แก้ไขข้อมูลไม่สำเร็จ');
+      }
+    };
+
     window.deleteElderly = async (id) => {
+      if (!confirm('ต้องการลบรายชื่อผู้สูงอายุนี้หรือไม่?')) return;
       await deleteDoc(doc(firestore, 'elderly', id));
       await loadFromFirestore();
     };
