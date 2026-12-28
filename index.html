@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบรายงานการปฏิบัติงาน CG - ศูนย์ดูแลผู้สูงอายุตำบลเหล่างาม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Sarabun', 'TH Sarabun New', sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.5; }
+
+    /* Login Screen */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f4c81 0%, #1e3a8a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+    .login-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 12px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+    .login-card h2 { color: var(--primary); font-size: 1.4rem; margin-bottom: 4px; }
+    .login-card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; }
+    .login-error {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .btn-google {
+      width: 100%;
+      padding: 10px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    .btn-google:hover {
+      background: #f8fafc;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    /* Navbar */
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+    .brand span { font-size: 0.83rem; color: var(--muted); }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .user-badge { font-size: 0.85rem; color: #334155; background: #f1f5f9; padding: 4px 10px; border-radius: 20px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; font-size: 0.92rem; font-weight: 600;
+      border-radius: 6px; border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-sm { padding: 4px 10px; font-size: 0.85rem; }
+
+    /* Layout */
+    .container {
+      max-width: 1400px; margin: 20px auto; padding: 0 16px;
+      display: grid; grid-template-columns: 430px 1fr; gap: 20px; align-items: start;
+    }
+    @media (max-width: 1024px) { .container { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .panel-title {
+      font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    .form-control {
+      width: 100%; padding: 8px 12px; font-size: 0.95rem;
+      border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text);
+    }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(15,76,129,0.15); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .year-control { display: flex; align-items: center; gap: 6px; }
+    .year-control input { text-align: center; font-weight: 600; }
+
+    /* Upload */
+    .upload-box {
+      border: 2px dashed #94a3b8; border-radius: 8px; padding: 18px;
+      text-align: center; background: #f8fafc; cursor: pointer; transition: all 0.15s;
+    }
+    .upload-box:hover, .upload-box.dragover { border-color: var(--primary); background: #eff6ff; }
+    .upload-box p { font-size: 0.9rem; color: #475569; margin-top: 6px; }
+
+    .image-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .image-item {
+      display: grid; grid-template-columns: 80px 1fr; gap: 10px;
+      padding: 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; align-items: start;
+    }
+    .image-item img { width: 80px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1; }
+    .image-item-controls { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+    .image-item-badge { font-size: 0.8rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+
+    /* A4 Preview */
+    .preview-wrapper {
+      background: #cbd5e1; padding: 20px; border-radius: 10px;
+      overflow-x: auto; display: flex; justify-content: center;
+    }
+    .a4-page {
+      width: 210mm; min-height: 297mm; background: #ffffff;
+      padding: 16mm 16mm; box-shadow: 0 4px 12px rgba(0,0,0,0.15); color: #000000;
+    }
+    .report-header {
+      text-align: center; padding-bottom: 10px; margin-bottom: 14px;
+      border-bottom: 2px solid #000000; background: #ffffff;
+    }
+    .report-header h2 { font-size: 20pt; font-weight: 700; margin: 0 0 2px 0; color: #000000; }
+    .report-header h3 { font-size: 16pt; font-weight: 700; margin: 0 0 2px 0; color: #000000; }
+    .report-header p { font-size: 14pt; margin: 0; color: #000000; }
+
+    .info-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .info-table td { border: 1px solid #000000; padding: 6px 10px; font-size: 13pt; background: #ffffff; color: #000000; }
+    .info-table td.label-col { width: 28%; font-weight: 700; }
+    .section-heading { font-size: 14pt; font-weight: 700; margin: 12px 0 8px 0; color: #000000; }
+
+    .photo-grid { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+    .photo-grid td { width: 50%; border: 1px solid #000000; padding: 8px; text-align: center; vertical-align: top; background: #ffffff; }
+    .photo-grid img { width: 100%; height: 56mm; object-fit: cover; display: block; margin: 0 auto 6px auto; border: 1px solid #cccccc; }
+    .photo-caption { font-size: 11.5pt; color: #000000; min-height: 18px; word-break: break-word; }
+    .empty-photo { height: 56mm; display: flex; align-items: center; justify-content: center; border: 1px dashed #94a3b8; color: #64748b; font-size: 11pt; margin-bottom: 6px; }
+
+    .signature-table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+    .signature-table td { width: 50%; border: none; text-align: center; font-size: 13pt; line-height: 1.7; color: #000000; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 720px; max-height: 88vh;
+      border-radius: 10px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+    }
+    .modal-header { padding: 14px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .modal-body { padding: 16px 20px; overflow-y: auto; flex: 1; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .tab-btn { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); background: #f8fafc; cursor: pointer; font-weight: 600; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .db-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+    .db-table th, .db-table td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+    .db-table th { background: #f1f5f9; font-weight: 700; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 18px; border-radius: 8px; font-size: 0.95rem; display: none; z-index: 3000;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff; }
+      .navbar, .editor-panel, .modal-backdrop, .toast, .login-overlay { display: none !important; }
+      .container { display: block; margin: 0; padding: 0; max-width: 100%; }
+      .preview-wrapper { background: #fff; padding: 0; }
+      .a4-page { width: 100%; min-height: auto; padding: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Overlay (Google Sign-In) -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <h2>เข้าสู่ระบบรายงาน CG</h2>
+      <p>ศูนย์ดูแลผู้สูงอายุตำบลเหล่างาม</p>
+      <div class="login-error" id="loginError"></div>
+      <button class="btn-google" onclick="handleGoogleLogin()" id="loginBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        เข้าสู่ระบบด้วยบัญชี Google
+      </button>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="brand">
+      <h1>ระบบรายงานการปฏิบัติงาน CG</h1>
+      <span>ศูนย์ดูแลผู้สูงอายุตำบลเหล่างาม (เชื่อมต่อ Firebase)</span>
+    </div>
+    <div class="nav-actions">
+      <span class="user-badge" id="userBadge">-</span>
+      <button class="btn btn-outline btn-sm" onclick="openDbModal()">จัดการฐานข้อมูล</button>
+      <button class="btn btn-primary btn-sm" onclick="exportToWord()">ดาวน์โหลด Word (.doc)</button>
+      <button class="btn btn-success btn-sm" onclick="window.print()">พิมพ์ / PDF</button>
+      <button class="btn btn-danger btn-sm" onclick="handleLogout()">ออกจากระบบ</button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <div class="container">
+    <div class="panel editor-panel">
+      <div class="panel-title">
+        <span>กรอกข้อมูลรายงาน</span>
+        <button class="btn btn-outline btn-sm" onclick="resetCurrentForm()">ล้างรูปภาพ</button>
+      </div>
+
+      <div class="form-group">
+        <label>ชื่อศูนย์ดูแลผู้สูงอายุ</label>
+        <input type="text" id="centerName" class="form-control" value="ศูนย์ดูแลผู้สูงอายุตำบลเหล่างาม" oninput="renderPreview()">
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>ประจำเดือน</label>
+          <select id="reportMonth" class="form-control" onchange="renderPreview()"></select>
+        </div>
+        <div class="form-group">
+          <label>ปี พ.ศ. <button type="button" class="btn btn-outline btn-sm" style="padding:1px 6px; font-size:0.75rem; margin-left:4px;" onclick="setCurrentYear()">ปีปัจจุบัน</button></label>
+          <div class="year-control">
+            <button type="button" class="btn btn-outline btn-sm" onclick="changeYear(-1)">−</button>
+            <input type="number" id="reportYear" class="form-control" oninput="renderPreview()">
+            <button type="button" class="btn btn-outline btn-sm" onclick="changeYear(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>ผู้รายงานข้อมูล (CG)</label>
+        <select id="cgSelect" class="form-control" onchange="onCgChange()"></select>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>ชื่อ-สกุล ผู้รายงาน</label>
+          <input type="text" id="cgName" class="form-control" oninput="renderPreview()">
+        </div>
+        <div class="form-group">
+          <label>ตำแหน่ง</label>
+          <input type="text" id="cgPosition" class="form-control" oninput="renderPreview()">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>ผู้สูงอายุ</label>
+        <select id="elderlySelect" class="form-control" onchange="onElderlyChange()"></select>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>ชื่อ-สกุล ผู้สูงอายุ</label>
+          <input type="text" id="elderlyName" class="form-control" oninput="renderPreview()">
+        </div>
+        <div class="form-group">
+          <label>บ้านเลขที่ / หมู่</label>
+          <input type="text" id="elderlyAddress" class="form-control" oninput="renderPreview()">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>หัวข้อส่วนรูปภาพ</label>
+        <input type="text" id="photoSectionTitle" class="form-control" value="ภาพกิจกรรมการลงพื้นที่เยี่ยมบ้านและดูแลผู้สูงอายุ" oninput="renderPreview()">
+      </div>
+
+      <div class="form-group">
+        <label>อัปโหลดรูปภาพ (ครอปขนาด 4:3 เท่ากันอัตโนมัติ)</label>
+        <div class="upload-box" id="dropZone" onclick="document.getElementById('imageInput').click()">
+          <strong>คลิกเพื่อเลือกรูปภาพ</strong> หรือลากไฟล์มาวางที่นี่
+          <p>เลือกได้หลายภาพพร้อมกัน (จัดเรียงตาราง 2×2 อัตโนมัติ)</p>
+          <input type="file" id="imageInput" accept="image/*" multiple style="display:none" onchange="handleImageFiles(this.files)">
+        </div>
+      </div>
+
+      <div class="image-list" id="imageList"></div>
+    </div>
+
+    <div class="preview-wrapper">
+      <div class="a4-page" id="a4Preview"></div>
+    </div>
+  </div>
+
+  <!-- Database Modal -->
+  <div class="modal-backdrop" id="dbModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:1.15rem; font-weight:700;">จัดการฐานข้อมูลบนคลาวด์ (Firestore)</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeDbModal()">ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button class="tab-btn active" id="tabCgBtn" onclick="switchDbTab('cg')">รายชื่อผู้รายงาน (CG)</button>
+          <button class="tab-btn" id="tabElderlyBtn" onclick="switchDbTab('elderly')">รายชื่อผู้สูงอายุ</button>
+        </div>
+
+        <div id="tabCg">
+          <div class="row-2" style="margin-bottom:8px;">
+            <input type="text" id="newCgName" class="form-control" placeholder="ชื่อ-สกุล ผู้รายงาน">
+            <input type="text" id="newCgPos" class="form-control" placeholder="ตำแหน่ง" value="Care Giver">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addCg()">+ เพิ่มรายชื่อผู้รายงาน</button>
+          <table class="db-table">
+            <thead>
+              <tr><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th style="width:90px;">จัดการ</th></tr>
+            </thead>
+            <tbody id="cgTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="tabElderly" style="display:none;">
+          <div class="row-2" style="margin-bottom:8px;">
+            <input type="text" id="newElderlyName" class="form-control" placeholder="ชื่อ-สกุล ผู้สูงอายุ">
+            <input type="text" id="newElderlyAddr" class="form-control" placeholder="บ้านเลขที่ / หมู่">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addElderly()">+ เพิ่มรายชื่อผู้สูงอายุ</button>
+          <table class="db-table">
+            <thead>
+              <tr><th>ชื่อ-สกุล</th><th>บ้านเลขที่ / หมู่</th><th style="width:90px;">จัดการ</th></tr>
+            </thead>
+            <tbody id="elderlyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary btn-sm" onclick="closeDbModal()">เสร็จสิ้น</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      addDoc,
+      deleteDoc,
+      doc,
+      orderBy,
+      query
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // === วางค่า firebaseConfig ของคุณตรงนี้ ===
+    const firebaseConfig = {
+      apiKey: "AIzaSyCXtr6mM6uisryey0hXCNVaumPzeb0B1yY",
+      authDomain: "cg-report-a8ccf.firebaseapp.com",
+      projectId: "cg-report-a8ccf",
+      storageBucket: "cg-report-a8ccf.firebasestorage.app",
+      messagingSenderId: "299346372770",
+      appId: "1:299346372770:web:7b8a6ae36fc31d58164ffb"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const firestore = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    const MONTHS = [
+      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+    const DEFAULT_CAPTIONS = [
+      'ลงพื้นที่เยี่ยมบ้านและตรวจวัดสัญญาณชีพเบื้องต้น',
+      'พูดคุยซักถามอาการและให้คำแนะนำด้านสุขภาพ',
+      'บันทึกข้อมูลการดูแลและติดตามกิจวัตรประจำวัน',
+      'ตรวจวัดความดันโลหิตให้แก่ผู้สูงอายุที่บ้านพัก'
+    ];
+
+    let db = { cgs: [], elderly: [] };
+    let images = [];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Google Auth
+    window.handleGoogleLogin = async () => {
+      const errBox = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      errBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'กำลังเปิดหน้าต่าง Google...';
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error(err);
+        errBox.textContent = 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+        errBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          เข้าสู่ระบบด้วยบัญชี Google`;
+      }
+    };
+
+    window.handleLogout = async () => {
+      await signOut(auth);
+      showToast('ออกจากระบบเรียบร้อยแล้ว');
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      const overlay = document.getElementById('loginOverlay');
+      if (user) {
+        overlay.style.display = 'none';
+        document.getElementById('userBadge').textContent = user.email;
+        await loadFromFirestore();
+      } else {
+        overlay.style.display = 'flex';
+        db = { cgs: [], elderly: [] };
+        populateDropdowns();
+      }
+    });
+
+    async function loadFromFirestore() {
+      try {
+        const cgSnap = await getDocs(query(collection(firestore, 'cgs'), orderBy('name')));
+        db.cgs = cgSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const elSnap = await getDocs(query(collection(firestore, 'elderly'), orderBy('name')));
+        db.elderly = elSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        populateDropdowns();
+        renderDbTables();
+      } catch (err) {
+        console.error(err);
+        showToast('ไม่มีสิทธิ์เข้าถึงข้อมูล หรือยังไม่ได้ตั้งค่า Firestore Rules');
+      }
+    }
+
+    // Date controls
+    function initDateControls() {
+      const now = new Date();
+      document.getElementById('reportMonth').innerHTML = MONTHS.map((m, i) =>
+        `<option value="${m}" ${i === now.getMonth() ? 'selected' : ''}>${m}</option>`
+      ).join('');
+      document.getElementById('reportYear').value = now.getFullYear() + 543;
+    }
+    window.setCurrentYear = () => {
+      document.getElementById('reportYear').value = new Date().getFullYear() + 543;
+      window.renderPreview();
+    };
+    window.changeYear = (delta) => {
+      const input = document.getElementById('reportYear');
+      input.value = (parseInt(input.value, 10) || (new Date().getFullYear() + 543)) + delta;
+      window.renderPreview();
+    };
+
+    function populateDropdowns() {
+      const cgSel = document.getElementById('cgSelect');
+      const curCg = cgSel.value;
+      cgSel.innerHTML = `<option value="">-- เลือกผู้รายงาน --</option>` +
+        db.cgs.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${escapeHtml(c.position)})</option>`).join('');
+      if (db.cgs.some(c => c.id === curCg)) cgSel.value = curCg;
+
+      const elSel = document.getElementById('elderlySelect');
+      const curEl = elSel.value;
+      elSel.innerHTML = `<option value="">-- เลือกผู้สูงอายุ --</option>` +
+        db.elderly.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)} (${escapeHtml(e.address)})</option>`).join('');
+      if (db.elderly.some(e => e.id === curEl)) elSel.value = curEl;
+    }
+
+    window.onCgChange = () => {
+      const found = db.cgs.find(c => c.id === document.getElementById('cgSelect').value);
+      if (found) {
+        document.getElementById('cgName').value = found.name;
+        document.getElementById('cgPosition').value = found.position;
+      }
+      window.renderPreview();
+    };
+
+    window.onElderlyChange = () => {
+      const found = db.elderly.find(e => e.id === document.getElementById('elderlySelect').value);
+      if (found) {
+        document.getElementById('elderlyName').value = found.name;
+        document.getElementById('elderlyAddress').value = found.address;
+      }
+      window.renderPreview();
+    };
+
+    // Images
+    function processImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const targetW = 800, targetH = 600, targetRatio = targetW / targetH;
+            const imgRatio = img.width / img.height;
+            let sx = 0, sy = 0, sw = img.width, sh = img.height;
+            if (imgRatio > targetRatio) { sw = img.height * targetRatio; sx = (img.width - sw) / 2; }
+            else { sh = img.width / targetRatio; sy = (img.height - sh) / 2; }
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW; canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, targetW, targetH);
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleImageFiles = async (fileList) => {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      for (const file of files) {
+        const dataUrl = await processImageFile(file);
+        images.push({
+          id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          dataUrl,
+          caption: DEFAULT_CAPTIONS[images.length] || 'ภาพกิจกรรมการลงพื้นที่เยี่ยมบ้าน'
+        });
+      }
+      document.getElementById('imageInput').value = '';
+      renderImageList();
+      window.renderPreview();
+      showToast(`เพิ่มรูปภาพเรียบร้อยแล้ว ${files.length} ภาพ`);
+    };
+
+    window.moveImage = (index, delta) => {
+      const n = index + delta;
+      if (n < 0 || n >= images.length) return;
+      [images[index], images[n]] = [images[n], images[index]];
+      renderImageList(); window.renderPreview();
+    };
+    window.removeImage = (index) => {
+      images.splice(index, 1);
+      renderImageList(); window.renderPreview();
+    };
+    window.updateCaption = (index, val) => {
+      images[index].caption = val;
+      window.renderPreview();
+    };
+    window.resetCurrentForm = () => {
+      if (images.length && confirm('ต้องการล้างรูปภาพทั้งหมดหรือไม่?')) {
+        images = []; renderImageList(); window.renderPreview();
+      }
+    };
+
+    function renderImageList() {
+      const container = document.getElementById('imageList');
+      container.innerHTML = images.map((img, i) => `
+        <div class="image-item">
+          <img src="${img.dataUrl}" alt="รูปที่ ${i + 1}">
+          <div>
+            <div class="image-item-badge">รูปที่ ${i + 1}</div>
+            <input type="text" class="form-control" style="padding:4px 8px; font-size:0.88rem;"
+              value="${escapeHtml(img.caption)}" oninput="updateCaption(${i}, this.value)">
+            <div class="image-item-controls">
+              <button type="button" class="btn btn-outline btn-sm" onclick="moveImage(${i}, -1)" ${i === 0 ? 'disabled' : ''}>↑ ขึ้น</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="moveImage(${i}, 1)" ${i === images.length - 1 ? 'disabled' : ''}>↓ ลง</button>
+              <button type="button" class="btn btn-danger btn-sm" style="margin-left:auto;" onclick="removeImage(${i})">ลบ</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function buildPhotoGridHtml(forWord = false) {
+      const totalSlots = Math.max(4, Math.ceil(images.length / 2) * 2);
+      let rows = '';
+      for (let i = 0; i < totalSlots; i += 2) {
+        rows += '<tr>';
+        for (let j = 0; j < 2; j++) {
+          const idx = i + j, img = images[idx];
+          if (img) {
+            rows += forWord
+              ? `<td style="width:50%; border:1px solid #000000; padding:8px; text-align:center; vertical-align:top;">
+                  <img src="${img.dataUrl}" width="250" height="188" style="width:250px; height:188px; border:1px solid #cccccc;" />
+                  <div style="font-size:13pt; margin-top:4px;">รูปที่ ${idx + 1}: ${escapeHtml(img.caption)}</div></td>`
+              : `<td><img src="${img.dataUrl}"><div class="photo-caption">รูปที่ ${idx + 1}: ${escapeHtml(img.caption)}</div></td>`;
+          } else {
+            rows += forWord
+              ? `<td style="width:50%; border:1px solid #000000; padding:8px; text-align:center; vertical-align:middle; height:210px; color:#999999;">(พื้นที่รูปที่ ${idx + 1})</td>`
+              : `<td><div class="empty-photo">ยังไม่ได้อัปโหลดรูปที่ ${idx + 1}</div><div class="photo-caption">&nbsp;</div></td>`;
+          }
+        }
+        rows += '</tr>';
+      }
+      return rows;
+    }
+
+    window.renderPreview = () => {
+      const centerName = document.getElementById('centerName').value.trim();
+      const month = document.getElementById('reportMonth').value;
+      const year = document.getElementById('reportYear').value;
+      const cgName = document.getElementById('cgName').value.trim();
+      const cgPosition = document.getElementById('cgPosition').value.trim();
+      const elderlyName = document.getElementById('elderlyName').value.trim();
+      const elderlyAddress = document.getElementById('elderlyAddress').value.trim();
+      const photoTitle = document.getElementById('photoSectionTitle').value.trim();
+
+      document.getElementById('a4Preview').innerHTML = `
+        <div class="report-header">
+          <h2>รายงานการปฏิบัติงานของผู้ดูแลผู้สูงอายุ (CG)</h2>
+          <h3>${escapeHtml(centerName)}</h3>
+          <p>ประจำเดือน ${escapeHtml(month)} พ.ศ. ${escapeHtml(year)}</p>
+        </div>
+        <table class="info-table">
+          <tr><td class="label-col">ผู้รายงานข้อมูล</td><td>${escapeHtml(cgName)}${cgPosition ? ` (ตำแหน่ง ${escapeHtml(cgPosition)})` : ''}</td></tr>
+          <tr><td class="label-col">ชื่อ-สกุล ผู้สูงอายุ</td><td>${escapeHtml(elderlyName)}${elderlyAddress ? ` &nbsp;${escapeHtml(elderlyAddress)}` : ''}</td></tr>
+        </table>
+        <div class="section-heading">${escapeHtml(photoTitle)}</div>
+        <table class="photo-grid">${buildPhotoGridHtml(false)}</table>
+        <table class="signature-table">
+          <tr><td></td><td>
+            ลงชื่อ....................................................<br>
+            ( ${escapeHtml(cgName || '........................................')} )<br>
+            ตำแหน่ง ผู้ดูแลผู้สูงอายุ (${escapeHtml(cgPosition || 'Care Giver')})
+          </td></tr>
+        </table>
+      `;
+    };
+
+    window.exportToWord = () => {
+      const centerName = document.getElementById('centerName').value.trim();
+      const month = document.getElementById('reportMonth').value;
+      const year = document.getElementById('reportYear').value;
+      const cgName = document.getElementById('cgName').value.trim();
+      const cgPosition = document.getElementById('cgPosition').value.trim();
+      const elderlyName = document.getElementById('elderlyName').value.trim();
+      const elderlyAddress = document.getElementById('elderlyAddress').value.trim();
+      const photoTitle = document.getElementById('photoSectionTitle').value.trim();
+
+      const wordHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:1.5cm;}body{font-family:'TH Sarabun New','Sarabun',sans-serif;font-size:16pt;color:#000;}table{border-collapse:collapse;width:100%;}</style></head>
+        <body>
+          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px;">
+            <div style="font-size:22pt;font-weight:bold;">รายงานการปฏิบัติงานของผู้ดูแลผู้สูงอายุ (CG)</div>
+            <div style="font-size:18pt;font-weight:bold;">${escapeHtml(centerName)}</div>
+            <div style="font-size:16pt;">ประจำเดือน ${escapeHtml(month)} พ.ศ. ${escapeHtml(year)}</div>
+          </div>
+          <table style="margin-bottom:14px;">
+            <tr><td style="width:28%;border:1px solid #000;padding:6px 10px;font-weight:bold;">ผู้รายงานข้อมูล</td><td style="width:72%;border:1px solid #000;padding:6px 10px;">${escapeHtml(cgName)}${cgPosition ? ` (ตำแหน่ง ${escapeHtml(cgPosition)})` : ''}</td></tr>
+            <tr><td style="width:28%;border:1px solid #000;padding:6px 10px;font-weight:bold;">ชื่อ-สกุล ผู้สูงอายุ</td><td style="width:72%;border:1px solid #000;padding:6px 10px;">${escapeHtml(elderlyName)}${elderlyAddress ? `  ${escapeHtml(elderlyAddress)}` : ''}</td></tr>
+          </table>
+          <div style="font-size:16pt;font-weight:bold;margin:10px 0 8px 0;">${escapeHtml(photoTitle)}</div>
+          <table style="margin-bottom:20px;">${buildPhotoGridHtml(true)}</table>
+          <table style="border:none;margin-top:20px;">
+            <tr><td style="width:50%;border:none;"></td><td style="width:50%;border:none;text-align:center;font-size:15pt;line-height:1.6;">
+              ลงชื่อ....................................................<br>
+              ( ${escapeHtml(cgName || '........................................')} )<br>
+              ตำแหน่ง ผู้ดูแลผู้สูงอายุ (${escapeHtml(cgPosition || 'Care Giver')})
+            </td></tr>
+          </table>
+        </body></html>`;
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `รายงาน_CG_${(elderlyName || 'ผู้สูงอายุ').replace(/\s+/g, '_')}_${month}_${year}.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ Word (.doc) เรียบร้อยแล้ว');
+    };
+
+    // Modal & CRUD (Firestore)
+    window.openDbModal = () => { renderDbTables(); document.getElementById('dbModal').classList.add('open'); };
+    window.closeDbModal = () => { document.getElementById('dbModal').classList.remove('open'); populateDropdowns(); };
+    window.switchDbTab = (tab) => {
+      document.getElementById('tabCg').style.display = tab === 'cg' ? 'block' : 'none';
+      document.getElementById('tabElderly').style.display = tab === 'elderly' ? 'block' : 'none';
+      document.getElementById('tabCgBtn').classList.toggle('active', tab === 'cg');
+      document.getElementById('tabElderlyBtn').classList.toggle('active', tab === 'elderly');
+    };
+
+    function renderDbTables() {
+      document.getElementById('cgTableBody').innerHTML = db.cgs.map(c => `
+        <tr><td>${escapeHtml(c.name)}</td><td>${escapeHtml(c.position)}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteCg('${c.id}')">ลบ</button></td></tr>`).join('');
+      document.getElementById('elderlyTableBody').innerHTML = db.elderly.map(e => `
+        <tr><td>${escapeHtml(e.name)}</td><td>${escapeHtml(e.address)}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteElderly('${e.id}')">ลบ</button></td></tr>`).join('');
+    }
+
+    window.addCg = async () => {
+      const name = document.getElementById('newCgName').value.trim();
+      const position = document.getElementById('newCgPos').value.trim() || 'Care Giver';
+      if (!name) return showToast('กรุณากรอกชื่อผู้รายงาน');
+      await addDoc(collection(firestore, 'cgs'), { name, position });
+      document.getElementById('newCgName').value = '';
+      await loadFromFirestore();
+      showToast('เพิ่มรายชื่อผู้รายงานเรียบร้อยแล้ว');
+    };
+    window.deleteCg = async (id) => {
+      await deleteDoc(doc(firestore, 'cgs', id));
+      await loadFromFirestore();
+    };
+    window.addElderly = async () => {
+      const name = document.getElementById('newElderlyName').value.trim();
+      const address = document.getElementById('newElderlyAddr').value.trim();
+      if (!name) return showToast('กรุณากรอกชื่อผู้สูงอายุ');
+      await addDoc(collection(firestore, 'elderly'), { name, address });
+      document.getElementById('newElderlyName').value = '';
+      document.getElementById('newElderlyAddr').value = '';
+      await loadFromFirestore();
+      showToast('เพิ่มรายชื่อผู้สูงอายุเรียบร้อยแล้ว');
+    };
+    window.deleteElderly = async (id) => {
+      await deleteDoc(doc(firestore, 'elderly', id));
+      await loadFromFirestore();
+    };
+
+    // Drag & Drop
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault(); dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files) window.handleImageFiles(e.dataTransfer.files);
+    });
+
+    initDateControls();
+    window.renderPreview();
+  </script>
+</body>
+</html>
