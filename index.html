@@ -325,7 +325,10 @@
             <input type="text" id="newCgName" class="form-control" placeholder="ชื่อ-สกุล ผู้รายงาน">
             <input type="text" id="newCgPos" class="form-control" placeholder="ตำแหน่ง" value="care giver">
           </div>
-          <button class="btn btn-primary btn-sm" onclick="addCg()">+ เพิ่มรายชื่อผู้รายงาน</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" id="saveCgBtn" onclick="saveCg()">+ เพิ่มรายชื่อผู้รายงาน</button>
+            <button class="btn btn-outline btn-sm" id="cancelCgEditBtn" style="display:none;" onclick="cancelCgEdit()">ยกเลิกการแก้ไข</button>
+          </div>
           <table class="db-table">
             <thead>
               <tr><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th style="width:130px;">จัดการ</th></tr>
@@ -339,7 +342,10 @@
             <input type="text" id="newElderlyName" class="form-control" placeholder="ชื่อ-สกุล ผู้สูงอายุ">
             <input type="text" id="newElderlyAddr" class="form-control" placeholder="บ้านเลขที่ / หมู่">
           </div>
-          <button class="btn btn-primary btn-sm" onclick="addElderly()">+ เพิ่มรายชื่อผู้สูงอายุ</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" id="saveElderlyBtn" onclick="saveElderly()">+ เพิ่มรายชื่อผู้สูงอายุ</button>
+            <button class="btn btn-outline btn-sm" id="cancelElderlyEditBtn" style="display:none;" onclick="cancelElderlyEdit()">ยกเลิกการแก้ไข</button>
+          </div>
           <table class="db-table">
             <thead>
               <tr><th>ชื่อ-สกุล</th><th>บ้านเลขที่ / หมู่</th><th style="width:130px;">จัดการ</th></tr>
@@ -377,7 +383,6 @@
       query
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-
    // === วางค่า firebaseConfig ของคุณตรงนี้ ===
     const firebaseConfig = {
       apiKey: "AIzaSyCXtr6mM6uisryey0hXCNVaumPzeb0B1yY",
@@ -387,7 +392,6 @@
       messagingSenderId: "299346372770",
       appId: "1:299346372770:web:7b8a6ae36fc31d58164ffb"
     };
-
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -401,6 +405,8 @@
 
     let db = { cgs: [], elderly: [] };
     let images = [];
+    let editingCgId = null;
+    let editingElderlyId = null;
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -690,9 +696,17 @@
       showToast('ดาวน์โหลดไฟล์ Word (.doc) เรียบร้อยแล้ว');
     };
 
-    // Modal & CRUD (Firestore)
-    window.openDbModal = () => { renderDbTables(); document.getElementById('dbModal').classList.add('open'); };
-    window.closeDbModal = () => { document.getElementById('dbModal').classList.remove('open'); populateDropdowns(); };
+    // Modal & CRUD (Firestore - In-line full edit form)
+    window.openDbModal = () => {
+      window.cancelCgEdit();
+      window.cancelElderlyEdit();
+      renderDbTables();
+      document.getElementById('dbModal').classList.add('open');
+    };
+    window.closeDbModal = () => {
+      document.getElementById('dbModal').classList.remove('open');
+      populateDropdowns();
+    };
     window.switchDbTab = (tab) => {
       document.getElementById('tabCg').style.display = tab === 'cg' ? 'block' : 'none';
       document.getElementById('tabElderly').style.display = tab === 'elderly' ? 'block' : 'none';
@@ -706,7 +720,7 @@
           <td>${escapeHtml(c.name)}</td>
           <td>${escapeHtml(c.position)}</td>
           <td style="white-space:nowrap;">
-            <button class="btn btn-outline btn-sm" onclick="editCg('${c.id}')">แก้ไข</button>
+            <button class="btn btn-outline btn-sm" onclick="startEditCg('${c.id}')">แก้ไข</button>
             <button class="btn btn-danger btn-sm" onclick="deleteCg('${c.id}')">ลบ</button>
           </td>
         </tr>`).join('');
@@ -716,87 +730,110 @@
           <td>${escapeHtml(e.name)}</td>
           <td>${escapeHtml(e.address)}</td>
           <td style="white-space:nowrap;">
-            <button class="btn btn-outline btn-sm" onclick="editElderly('${e.id}')">แก้ไข</button>
+            <button class="btn btn-outline btn-sm" onclick="startEditElderly('${e.id}')">แก้ไข</button>
             <button class="btn btn-danger btn-sm" onclick="deleteElderly('${e.id}')">ลบ</button>
           </td>
         </tr>`).join('');
     }
 
-    window.addCg = async () => {
+    // CG Add / Edit / Cancel / Delete
+    window.startEditCg = (id) => {
+      const item = db.cgs.find(c => c.id === id);
+      if (!item) return;
+      editingCgId = id;
+      document.getElementById('newCgName').value = item.name;
+      document.getElementById('newCgPos').value = item.position;
+      document.getElementById('saveCgBtn').textContent = 'บันทึกการแก้ไข';
+      document.getElementById('cancelCgEditBtn').style.display = 'inline-flex';
+      document.getElementById('newCgName').focus();
+    };
+
+    window.cancelCgEdit = () => {
+      editingCgId = null;
+      document.getElementById('newCgName').value = '';
+      document.getElementById('newCgPos').value = 'care giver';
+      document.getElementById('saveCgBtn').textContent = '+ เพิ่มรายชื่อผู้รายงาน';
+      document.getElementById('cancelCgEditBtn').style.display = 'none';
+    };
+
+    window.saveCg = async () => {
       const name = document.getElementById('newCgName').value.trim();
       const position = document.getElementById('newCgPos').value.trim() || 'care giver';
       if (!name) return showToast('กรุณากรอกชื่อผู้รายงาน');
-      await addDoc(collection(firestore, 'cgs'), { name, position });
-      document.getElementById('newCgName').value = '';
-      await loadFromFirestore();
-      showToast('เพิ่มรายชื่อผู้รายงานเรียบร้อยแล้ว');
-    };
-
-    window.editCg = async (id) => {
-      const item = db.cgs.find(c => c.id === id);
-      if (!item) return;
-      const newName = prompt('แก้ไขชื่อ-สกุล ผู้รายงาน (CG):', item.name);
-      if (newName === null) return;
-      const trimmedName = newName.trim();
-      if (!trimmedName) return showToast('ชื่อผู้รายงานห้ามเว้นว่าง');
-      const newPos = prompt('แก้ไขตำแหน่ง:', item.position);
-      if (newPos === null) return;
       try {
-        await updateDoc(doc(firestore, 'cgs', id), {
-          name: trimmedName,
-          position: newPos.trim() || 'care giver'
-        });
-        await loadFromFirestore();
-        if (document.getElementById('cgSelect').value === id) window.onCgChange();
-        showToast('แก้ไขข้อมูลผู้รายงานเรียบร้อยแล้ว');
+        if (editingCgId) {
+          const editedId = editingCgId;
+          await updateDoc(doc(firestore, 'cgs', editedId), { name, position });
+          await loadFromFirestore();
+          if (document.getElementById('cgSelect').value === editedId) window.onCgChange();
+          window.cancelCgEdit();
+          showToast('แก้ไขข้อมูลผู้รายงานเรียบร้อยแล้ว');
+        } else {
+          await addDoc(collection(firestore, 'cgs'), { name, position });
+          window.cancelCgEdit();
+          await loadFromFirestore();
+          showToast('เพิ่มรายชื่อผู้รายงานเรียบร้อยแล้ว');
+        }
       } catch (err) {
         console.error(err);
-        showToast('แก้ไขข้อมูลไม่สำเร็จ');
+        showToast('บันทึกข้อมูลไม่สำเร็จ');
       }
     };
 
     window.deleteCg = async (id) => {
       if (!confirm('ต้องการลบรายชื่อผู้รายงานนี้หรือไม่?')) return;
+      if (editingCgId === id) window.cancelCgEdit();
       await deleteDoc(doc(firestore, 'cgs', id));
       await loadFromFirestore();
     };
 
-    window.addElderly = async () => {
+    // Elderly Add / Edit / Cancel / Delete
+    window.startEditElderly = (id) => {
+      const item = db.elderly.find(e => e.id === id);
+      if (!item) return;
+      editingElderlyId = id;
+      document.getElementById('newElderlyName').value = item.name;
+      document.getElementById('newElderlyAddr').value = item.address;
+      document.getElementById('saveElderlyBtn').textContent = 'บันทึกการแก้ไข';
+      document.getElementById('cancelElderlyEditBtn').style.display = 'inline-flex';
+      document.getElementById('newElderlyName').focus();
+    };
+
+    window.cancelElderlyEdit = () => {
+      editingElderlyId = null;
+      document.getElementById('newElderlyName').value = '';
+      document.getElementById('newElderlyAddr').value = '';
+      document.getElementById('saveElderlyBtn').textContent = '+ เพิ่มรายชื่อผู้สูงอายุ';
+      document.getElementById('cancelElderlyEditBtn').style.display = 'none';
+    };
+
+    window.saveElderly = async () => {
       const name = document.getElementById('newElderlyName').value.trim();
       const address = document.getElementById('newElderlyAddr').value.trim();
       if (!name) return showToast('กรุณากรอกชื่อผู้สูงอายุ');
-      await addDoc(collection(firestore, 'elderly'), { name, address });
-      document.getElementById('newElderlyName').value = '';
-      document.getElementById('newElderlyAddr').value = '';
-      await loadFromFirestore();
-      showToast('เพิ่มรายชื่อผู้สูงอายุเรียบร้อยแล้ว');
-    };
-
-    window.editElderly = async (id) => {
-      const item = db.elderly.find(e => e.id === id);
-      if (!item) return;
-      const newName = prompt('แก้ไขชื่อ-สกุล ผู้สูงอายุ:', item.name);
-      if (newName === null) return;
-      const trimmedName = newName.trim();
-      if (!trimmedName) return showToast('ชื่อผู้สูงอายุห้ามเว้นว่าง');
-      const newAddr = prompt('แก้ไขบ้านเลขที่ / หมู่:', item.address);
-      if (newAddr === null) return;
       try {
-        await updateDoc(doc(firestore, 'elderly', id), {
-          name: trimmedName,
-          address: newAddr.trim()
-        });
-        await loadFromFirestore();
-        if (document.getElementById('elderlySelect').value === id) window.onElderlyChange();
-        showToast('แก้ไขข้อมูลผู้สูงอายุเรียบร้อยแล้ว');
+        if (editingElderlyId) {
+          const editedId = editingElderlyId;
+          await updateDoc(doc(firestore, 'elderly', editedId), { name, address });
+          await loadFromFirestore();
+          if (document.getElementById('elderlySelect').value === editedId) window.onElderlyChange();
+          window.cancelElderlyEdit();
+          showToast('แก้ไขข้อมูลผู้สูงอายุเรียบร้อยแล้ว');
+        } else {
+          await addDoc(collection(firestore, 'elderly'), { name, address });
+          window.cancelElderlyEdit();
+          await loadFromFirestore();
+          showToast('เพิ่มรายชื่อผู้สูงอายุเรียบร้อยแล้ว');
+        }
       } catch (err) {
         console.error(err);
-        showToast('แก้ไขข้อมูลไม่สำเร็จ');
+        showToast('บันทึกข้อมูลไม่สำเร็จ');
       }
     };
 
     window.deleteElderly = async (id) => {
       if (!confirm('ต้องการลบรายชื่อผู้สูงอายุนี้หรือไม่?')) return;
+      if (editingElderlyId === id) window.cancelElderlyEdit();
       await deleteDoc(doc(firestore, 'elderly', id));
       await loadFromFirestore();
     };
