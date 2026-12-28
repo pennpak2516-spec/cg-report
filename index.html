@@ -25,69 +25,37 @@
 
     /* Login Screen */
     .login-overlay {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0;
       background: linear-gradient(135deg, #0f4c81 0%, #1e3a8a 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2000;
-      padding: 16px;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 2000; padding: 16px;
     }
     .login-card {
-      background: #ffffff;
-      width: 100%;
-      max-width: 400px;
-      border-radius: 12px;
-      padding: 32px 28px;
-      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25);
-      text-align: center;
+      background: #ffffff; width: 100%; max-width: 400px;
+      border-radius: 12px; padding: 32px 28px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25); text-align: center;
     }
     .login-card h2 { color: var(--primary); font-size: 1.4rem; margin-bottom: 4px; }
     .login-card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; }
     .login-error {
-      background: #fee2e2;
-      color: #b91c1c;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 0.88rem;
-      margin-bottom: 14px;
-      display: none;
+      background: #fee2e2; color: #b91c1c; padding: 8px 12px;
+      border-radius: 6px; font-size: 0.88rem; margin-bottom: 14px; display: none;
     }
     .btn-google {
-      width: 100%;
-      padding: 10px 16px;
-      font-size: 1rem;
-      font-weight: 600;
-      background: #ffffff;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
+      width: 100%; padding: 10px 16px; font-size: 1rem; font-weight: 600;
+      background: #ffffff; color: #334155; border: 1px solid #cbd5e1;
+      border-radius: 8px; cursor: pointer; display: inline-flex;
+      align-items: center; justify-content: center; gap: 10px;
       transition: background 0.15s, box-shadow 0.15s;
     }
-    .btn-google:hover {
-      background: #f8fafc;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
+    .btn-google:hover { background: #f8fafc; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
 
     /* Navbar */
     .navbar {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      background: #ffffff; border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+      position: sticky; top: 0; z-index: 100;
     }
     .brand h1 { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
     .brand span { font-size: 0.83rem; color: var(--muted); }
@@ -113,7 +81,7 @@
     /* Layout */
     .container {
       max-width: 1400px; margin: 20px auto; padding: 0 16px;
-      display: grid; grid-template-columns: 430px 1fr; gap: 20px; align-items: start;
+      display: grid; grid-template-columns: 420px 1fr; gap: 20px; align-items: start;
     }
     @media (max-width: 1024px) { .container { grid-template-columns: 1fr; } }
 
@@ -146,43 +114,43 @@
 
     .image-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
     .image-item {
-      display: grid; grid-template-columns: 80px 1fr; gap: 10px;
-      padding: 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; align-items: start;
+      display: flex; align-items: center; gap: 12px;
+      padding: 8px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;
     }
-    .image-item img { width: 80px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1; }
-    .image-item-controls { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
-    .image-item-badge { font-size: 0.8rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .image-item img { width: 72px; height: 54px; object-fit: cover; border-radius: 4px; border: 1px solid #cbd5e1; }
+    .image-item-info { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .image-item-badge { font-size: 0.9rem; font-weight: 700; color: var(--primary); }
+    .image-item-controls { display: flex; gap: 6px; }
 
-    /* A4 Preview */
+    /* A4 Preview - Minimal style matching user sample */
     .preview-wrapper {
       background: #cbd5e1; padding: 20px; border-radius: 10px;
       overflow-x: auto; display: flex; justify-content: center;
     }
     .a4-page {
       width: 210mm; min-height: 297mm; background: #ffffff;
-      padding: 16mm 16mm; box-shadow: 0 4px 12px rgba(0,0,0,0.15); color: #000000;
+      padding: 20mm 16mm; box-shadow: 0 4px 12px rgba(0,0,0,0.15); color: #000000;
     }
     .report-header {
-      text-align: center; padding-bottom: 10px; margin-bottom: 14px;
-      border-bottom: 2px solid #000000; background: #ffffff;
+      text-align: center; margin-bottom: 24px; line-height: 1.75; color: #000000;
     }
-    .report-header h2 { font-size: 20pt; font-weight: 700; margin: 0 0 2px 0; color: #000000; }
-    .report-header h3 { font-size: 16pt; font-weight: 700; margin: 0 0 2px 0; color: #000000; }
-    .report-header p { font-size: 14pt; margin: 0; color: #000000; }
+    .report-header .line { font-size: 16pt; font-weight: 400; margin: 0; }
+    .report-header .line-title { font-size: 17pt; font-weight: 700; margin: 0; }
 
-    .info-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-    .info-table td { border: 1px solid #000000; padding: 6px 10px; font-size: 13pt; background: #ffffff; color: #000000; }
-    .info-table td.label-col { width: 28%; font-weight: 700; }
-    .section-heading { font-size: 14pt; font-weight: 700; margin: 12px 0 8px 0; color: #000000; }
-
-    .photo-grid { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
-    .photo-grid td { width: 50%; border: 1px solid #000000; padding: 8px; text-align: center; vertical-align: top; background: #ffffff; }
-    .photo-grid img { width: 100%; height: 56mm; object-fit: cover; display: block; margin: 0 auto 6px auto; border: 1px solid #cccccc; }
-    .photo-caption { font-size: 11.5pt; color: #000000; min-height: 18px; word-break: break-word; }
-    .empty-photo { height: 56mm; display: flex; align-items: center; justify-content: center; border: 1px dashed #94a3b8; color: #64748b; font-size: 11pt; margin-bottom: 6px; }
-
-    .signature-table { width: 100%; border-collapse: collapse; margin-top: 24px; }
-    .signature-table td { width: 50%; border: none; text-align: center; font-size: 13pt; line-height: 1.7; color: #000000; }
+    .photo-grid {
+      width: 100%; border-collapse: separate; border-spacing: 14px 20px;
+      margin: 0 auto;
+    }
+    .photo-grid td {
+      width: 50%; border: none; padding: 0; text-align: center; vertical-align: middle;
+    }
+    .photo-grid img {
+      width: 100%; height: 64mm; object-fit: cover; display: block;
+    }
+    .empty-photo {
+      width: 100%; height: 64mm; display: flex; align-items: center; justify-content: center;
+      border: 1px dashed #cbd5e1; color: #94a3b8; font-size: 11pt;
+    }
 
     /* Modal */
     .modal-backdrop {
@@ -216,7 +184,8 @@
       .navbar, .editor-panel, .modal-backdrop, .toast, .login-overlay { display: none !important; }
       .container { display: block; margin: 0; padding: 0; max-width: 100%; }
       .preview-wrapper { background: #fff; padding: 0; }
-      .a4-page { width: 100%; min-height: auto; padding: 0; box-shadow: none; }
+      .a4-page { width: 100%; min-height: auto; padding: 8mm 6mm; box-shadow: none; }
+      .empty-photo { border: none; color: transparent; }
     }
   </style>
 </head>
@@ -244,7 +213,7 @@
   <nav class="navbar">
     <div class="brand">
       <h1>ระบบรายงานการปฏิบัติงาน CG</h1>
-      <span>ศูนย์ดูแลผู้สูงอายุตำบลเหล่างาม (เชื่อมต่อ Firebase)</span>
+      <span>ศูนย์ดูแลผู้สูงอายุตำบลเหล่างาม</span>
     </div>
     <div class="nav-actions">
       <span class="user-badge" id="userBadge">-</span>
@@ -295,7 +264,7 @@
         </div>
         <div class="form-group">
           <label>ตำแหน่ง</label>
-          <input type="text" id="cgPosition" class="form-control" oninput="renderPreview()">
+          <input type="text" id="cgPosition" class="form-control" value="care giver" oninput="renderPreview()">
         </div>
       </div>
 
@@ -316,15 +285,10 @@
       </div>
 
       <div class="form-group">
-        <label>หัวข้อส่วนรูปภาพ</label>
-        <input type="text" id="photoSectionTitle" class="form-control" value="ภาพกิจกรรมการลงพื้นที่เยี่ยมบ้านและดูแลผู้สูงอายุ" oninput="renderPreview()">
-      </div>
-
-      <div class="form-group">
-        <label>อัปโหลดรูปภาพ (ครอปขนาด 4:3 เท่ากันอัตโนมัติ)</label>
+        <label>อัปโหลดรูปภาพ (ครอปขนาดเท่ากันอัตโนมัติ)</label>
         <div class="upload-box" id="dropZone" onclick="document.getElementById('imageInput').click()">
           <strong>คลิกเพื่อเลือกรูปภาพ</strong> หรือลากไฟล์มาวางที่นี่
-          <p>เลือกได้หลายภาพพร้อมกัน (จัดเรียงตาราง 2×2 อัตโนมัติ)</p>
+          <p>เลือกได้หลายภาพพร้อมกัน (เรียง 2×2 อัตโนมัติ)</p>
           <input type="file" id="imageInput" accept="image/*" multiple style="display:none" onchange="handleImageFiles(this.files)">
         </div>
       </div>
@@ -353,7 +317,7 @@
         <div id="tabCg">
           <div class="row-2" style="margin-bottom:8px;">
             <input type="text" id="newCgName" class="form-control" placeholder="ชื่อ-สกุล ผู้รายงาน">
-            <input type="text" id="newCgPos" class="form-control" placeholder="ตำแหน่ง" value="Care Giver">
+            <input type="text" id="newCgPos" class="form-control" placeholder="ตำแหน่ง" value="care giver">
           </div>
           <button class="btn btn-primary btn-sm" onclick="addCg()">+ เพิ่มรายชื่อผู้รายงาน</button>
           <table class="db-table">
@@ -406,7 +370,7 @@
       query
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    // === วางค่า firebaseConfig ของคุณตรงนี้ ===
+     // === วางค่า firebaseConfig ของคุณตรงนี้ ===
     const firebaseConfig = {
       apiKey: "AIzaSyCXtr6mM6uisryey0hXCNVaumPzeb0B1yY",
       authDomain: "cg-report-a8ccf.firebaseapp.com",
@@ -424,12 +388,6 @@
     const MONTHS = [
       'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
       'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
-    ];
-    const DEFAULT_CAPTIONS = [
-      'ลงพื้นที่เยี่ยมบ้านและตรวจวัดสัญญาณชีพเบื้องต้น',
-      'พูดคุยซักถามอาการและให้คำแนะนำด้านสุขภาพ',
-      'บันทึกข้อมูลการดูแลและติดตามกิจวัตรประจำวัน',
-      'ตรวจวัดความดันโลหิตให้แก่ผู้สูงอายุที่บ้านพัก'
     ];
 
     let db = { cgs: [], elderly: [] };
@@ -559,7 +517,7 @@
       window.renderPreview();
     };
 
-    // Images
+    // Images (auto-crop 4:3 identical size)
     function processImageFile(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -593,8 +551,7 @@
         const dataUrl = await processImageFile(file);
         images.push({
           id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-          dataUrl,
-          caption: DEFAULT_CAPTIONS[images.length] || 'ภาพกิจกรรมการลงพื้นที่เยี่ยมบ้าน'
+          dataUrl
         });
       }
       document.getElementById('imageInput').value = '';
@@ -613,10 +570,6 @@
       images.splice(index, 1);
       renderImageList(); window.renderPreview();
     };
-    window.updateCaption = (index, val) => {
-      images[index].caption = val;
-      window.renderPreview();
-    };
     window.resetCurrentForm = () => {
       if (images.length && confirm('ต้องการล้างรูปภาพทั้งหมดหรือไม่?')) {
         images = []; renderImageList(); window.renderPreview();
@@ -628,14 +581,12 @@
       container.innerHTML = images.map((img, i) => `
         <div class="image-item">
           <img src="${img.dataUrl}" alt="รูปที่ ${i + 1}">
-          <div>
-            <div class="image-item-badge">รูปที่ ${i + 1}</div>
-            <input type="text" class="form-control" style="padding:4px 8px; font-size:0.88rem;"
-              value="${escapeHtml(img.caption)}" oninput="updateCaption(${i}, this.value)">
+          <div class="image-item-info">
+            <span class="image-item-badge">รูปที่ ${i + 1}</span>
             <div class="image-item-controls">
-              <button type="button" class="btn btn-outline btn-sm" onclick="moveImage(${i}, -1)" ${i === 0 ? 'disabled' : ''}>↑ ขึ้น</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="moveImage(${i}, 1)" ${i === images.length - 1 ? 'disabled' : ''}>↓ ลง</button>
-              <button type="button" class="btn btn-danger btn-sm" style="margin-left:auto;" onclick="removeImage(${i})">ลบ</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="moveImage(${i}, -1)" ${i === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="moveImage(${i}, 1)" ${i === images.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removeImage(${i})">ลบ</button>
             </div>
           </div>
         </div>
@@ -651,14 +602,14 @@
           const idx = i + j, img = images[idx];
           if (img) {
             rows += forWord
-              ? `<td style="width:50%; border:1px solid #000000; padding:8px; text-align:center; vertical-align:top;">
-                  <img src="${img.dataUrl}" width="250" height="188" style="width:250px; height:188px; border:1px solid #cccccc;" />
-                  <div style="font-size:13pt; margin-top:4px;">รูปที่ ${idx + 1}: ${escapeHtml(img.caption)}</div></td>`
-              : `<td><img src="${img.dataUrl}"><div class="photo-caption">รูปที่ ${idx + 1}: ${escapeHtml(img.caption)}</div></td>`;
+              ? `<td style="width:50%; border:none; padding:10px; text-align:center; vertical-align:middle;">
+                  <img src="${img.dataUrl}" width="265" height="199" style="width:265px; height:199px;" />
+                </td>`
+              : `<td><img src="${img.dataUrl}" alt="รูปที่ ${idx + 1}"></td>`;
           } else {
             rows += forWord
-              ? `<td style="width:50%; border:1px solid #000000; padding:8px; text-align:center; vertical-align:middle; height:210px; color:#999999;">(พื้นที่รูปที่ ${idx + 1})</td>`
-              : `<td><div class="empty-photo">ยังไม่ได้อัปโหลดรูปที่ ${idx + 1}</div><div class="photo-caption">&nbsp;</div></td>`;
+              ? `<td style="width:50%; border:none; padding:10px;"></td>`
+              : `<td><div class="empty-photo">พื้นที่รูปที่ ${idx + 1}</div></td>`;
           }
         }
         rows += '</tr>';
@@ -674,27 +625,16 @@
       const cgPosition = document.getElementById('cgPosition').value.trim();
       const elderlyName = document.getElementById('elderlyName').value.trim();
       const elderlyAddress = document.getElementById('elderlyAddress').value.trim();
-      const photoTitle = document.getElementById('photoSectionTitle').value.trim();
 
       document.getElementById('a4Preview').innerHTML = `
         <div class="report-header">
-          <h2>รายงานการปฏิบัติงานของผู้ดูแลผู้สูงอายุ (CG)</h2>
-          <h3>${escapeHtml(centerName)}</h3>
-          <p>ประจำเดือน ${escapeHtml(month)} พ.ศ. ${escapeHtml(year)}</p>
+          <div class="line-title">รายงานการปฏิบัติงานของ CG</div>
+          <div class="line">${escapeHtml(centerName)}</div>
+          <div class="line">ประจำเดือน ${escapeHtml(month)} พ.ศ. ${escapeHtml(year)}</div>
+          <div class="line">โดย ${escapeHtml(cgName)}${cgPosition ? ` &nbsp;ตำแหน่ง ${escapeHtml(cgPosition)}` : ''}</div>
+          <div class="line">ชื่อผู้สูงอายุ ${escapeHtml(elderlyName)}${elderlyAddress ? ` &nbsp;${escapeHtml(elderlyAddress)}` : ''}</div>
         </div>
-        <table class="info-table">
-          <tr><td class="label-col">ผู้รายงานข้อมูล</td><td>${escapeHtml(cgName)}${cgPosition ? ` (ตำแหน่ง ${escapeHtml(cgPosition)})` : ''}</td></tr>
-          <tr><td class="label-col">ชื่อ-สกุล ผู้สูงอายุ</td><td>${escapeHtml(elderlyName)}${elderlyAddress ? ` &nbsp;${escapeHtml(elderlyAddress)}` : ''}</td></tr>
-        </table>
-        <div class="section-heading">${escapeHtml(photoTitle)}</div>
         <table class="photo-grid">${buildPhotoGridHtml(false)}</table>
-        <table class="signature-table">
-          <tr><td></td><td>
-            ลงชื่อ....................................................<br>
-            ( ${escapeHtml(cgName || '........................................')} )<br>
-            ตำแหน่ง ผู้ดูแลผู้สูงอายุ (${escapeHtml(cgPosition || 'Care Giver')})
-          </td></tr>
-        </table>
       `;
     };
 
@@ -706,31 +646,31 @@
       const cgPosition = document.getElementById('cgPosition').value.trim();
       const elderlyName = document.getElementById('elderlyName').value.trim();
       const elderlyAddress = document.getElementById('elderlyAddress').value.trim();
-      const photoTitle = document.getElementById('photoSectionTitle').value.trim();
 
       const wordHtml = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-        <head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:1.5cm;}body{font-family:'TH Sarabun New','Sarabun',sans-serif;font-size:16pt;color:#000;}table{border-collapse:collapse;width:100%;}</style></head>
+        <head>
+          <meta charset="utf-8">
+          <style>
+            @page { size: A4 portrait; margin: 1.8cm 1.5cm; }
+            body { font-family: 'TH Sarabun New', 'Sarabun', sans-serif; font-size: 16pt; color: #000000; }
+            table { border-collapse: collapse; width: 100%; border: none; }
+            td { border: none; }
+          </style>
+        </head>
         <body>
-          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px;">
-            <div style="font-size:22pt;font-weight:bold;">รายงานการปฏิบัติงานของผู้ดูแลผู้สูงอายุ (CG)</div>
-            <div style="font-size:18pt;font-weight:bold;">${escapeHtml(centerName)}</div>
+          <div style="text-align:center; line-height:1.5; margin-bottom:20px;">
+            <div style="font-size:18pt; font-weight:bold;">รายงานการปฏิบัติงานของ CG</div>
+            <div style="font-size:16pt;">${escapeHtml(centerName)}</div>
             <div style="font-size:16pt;">ประจำเดือน ${escapeHtml(month)} พ.ศ. ${escapeHtml(year)}</div>
+            <div style="font-size:16pt;">โดย ${escapeHtml(cgName)}${cgPosition ? ` &nbsp;ตำแหน่ง ${escapeHtml(cgPosition)}` : ''}</div>
+            <div style="font-size:16pt;">ชื่อผู้สูงอายุ ${escapeHtml(elderlyName)}${elderlyAddress ? ` &nbsp;${escapeHtml(elderlyAddress)}` : ''}</div>
           </div>
-          <table style="margin-bottom:14px;">
-            <tr><td style="width:28%;border:1px solid #000;padding:6px 10px;font-weight:bold;">ผู้รายงานข้อมูล</td><td style="width:72%;border:1px solid #000;padding:6px 10px;">${escapeHtml(cgName)}${cgPosition ? ` (ตำแหน่ง ${escapeHtml(cgPosition)})` : ''}</td></tr>
-            <tr><td style="width:28%;border:1px solid #000;padding:6px 10px;font-weight:bold;">ชื่อ-สกุล ผู้สูงอายุ</td><td style="width:72%;border:1px solid #000;padding:6px 10px;">${escapeHtml(elderlyName)}${elderlyAddress ? `  ${escapeHtml(elderlyAddress)}` : ''}</td></tr>
-          </table>
-          <div style="font-size:16pt;font-weight:bold;margin:10px 0 8px 0;">${escapeHtml(photoTitle)}</div>
-          <table style="margin-bottom:20px;">${buildPhotoGridHtml(true)}</table>
-          <table style="border:none;margin-top:20px;">
-            <tr><td style="width:50%;border:none;"></td><td style="width:50%;border:none;text-align:center;font-size:15pt;line-height:1.6;">
-              ลงชื่อ....................................................<br>
-              ( ${escapeHtml(cgName || '........................................')} )<br>
-              ตำแหน่ง ผู้ดูแลผู้สูงอายุ (${escapeHtml(cgPosition || 'Care Giver')})
-            </td></tr>
+          <table style="width:100%; border:none;">
+            ${buildPhotoGridHtml(true)}
           </table>
         </body></html>`;
+
       const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -762,7 +702,7 @@
 
     window.addCg = async () => {
       const name = document.getElementById('newCgName').value.trim();
-      const position = document.getElementById('newCgPos').value.trim() || 'Care Giver';
+      const position = document.getElementById('newCgPos').value.trim() || 'care giver';
       if (!name) return showToast('กรุณากรอกชื่อผู้รายงาน');
       await addDoc(collection(firestore, 'cgs'), { name, position });
       document.getElementById('newCgName').value = '';
